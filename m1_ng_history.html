@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부적합 이력 - MIS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/mis-style.css">
+  <style>
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbar for Table */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Table Enhancements */
+    .th-glass {
+      background: rgba(11, 14, 18, 0.95);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+
+<body
+  class="flex h-screen w-screen bg-gradient-to-br from-[#0B0E12] via-[#0F1318] to-[#151A20] text-[#E6E9EF] overflow-hidden select-none">
+
+  <div class="noise-overlay"></div>
+
+  <!-- Sidebar (Consistent with Index) -->
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-[260px] bg-[#0B0E12] border-r border-[#2A313B] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:static lg:inset-auto lg:flex-shrink-0">
+    <div class="p-12 flex flex-col items-center">
+      <div
+        class="w-16 h-16 rounded-full border border-[#2A313B] flex items-center justify-center mb-4 cursor-pointer hover:border-[#C5A059] transition-colors group relative overflow-hidden">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Profile"
+          class="w-full h-full object-cover opacity-80 hover:opacity-100 transition-opacity">
+      </div>
+      <div class="text-center">
+        <h2 id="sidebar-name" class="text-[16px] font-bold text-[#E6E9EF] tracking-wide">김 관리자</h2>
+        <p id="sidebar-team" class="text-[12px] text-[#A9B0BC] mt-1 font-medium">생산 1팀</p>
+      </div>
+
+      <!-- Mobile Only Icons -->
+      <div class="flex lg:hidden items-center gap-4 mt-6">
+        <button class="p-2 text-[#A9B0BC] hover:text-[#E6E9EF] transition-colors rounded-full hover:bg-[#1A1F26]">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+        </button>
+        <button class="p-2 text-[#A9B0BC] hover:text-[#E6E9EF] transition-colors rounded-full hover:bg-[#1A1F26]">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+        <button class="p-2 text-[#A9B0BC] hover:text-[#E6E9EF] transition-colors rounded-full hover:bg-[#1A1F26]">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-4 space-y-1">
+      <a href="index.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">홈</span>
+      </a>
+
+      <!-- Active State for NG Viewer -->
+      <a href="m1_ng_history.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 bg-[#1A1F26] text-[#E6E9EF] transition-all duration-200 group border-l-2 border-[#C5A059]">
+        <i data-lucide="clipboard-list" class="w-5 h-5 text-[#C5A059]"></i>
+        <span class="text-[14px] font-medium tracking-tight">부적합 이력 </span>
+      </a>
+
+      <a href="m2_production_history.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 rounded-lg text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="sheet" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">생산 이력 </span>
+      </a>
+
+      <a href="m3_operation_history.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="activity" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">설비 가동 이력</span>
+      </a>
+
+      <a href="m4_maintenance.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="wrench" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">설비 보전</span>
+      </a>
+    </nav>
+
+    <div class="p-8">
+      <h2 class="text-2xl text-[#D4C09E] font-semibold text-gradient-gold tracking-tighter">MIS</h2>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0 relative">
+
+    <!-- Top Bar -->
+    <header
+      class="fixed top-0 right-0 left-0 lg:left-[260px] h-[64px] border-b border-[#2A313B] flex items-center justify-between px-4 lg:px-8 bg-[#0B0E12]/80 backdrop-blur-md z-10 transition-all duration-300">
+      <div class="flex items-center gap-4">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden text-[#A9B0BC] hover:text-[#E6E9EF]">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <h1 class="text-xl font-light tracking-tight text-white"><span class="font-medium text-[#C5A059]">부적합 이력
+          </span></h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <button
+          class="cta-gradient text-[#0B0E12] px-4 py-2 rounded text-sm hover-lift flex items-center gap-2 font-bold">
+          <i data-lucide="download" class="w-4 h-4"></i> CSV 내보내기
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="flex-1 p-6 pt-[86px] flex flex-col gap-6 overflow-hidden">
+
+      <!-- Filter Bar -->
+      <div
+        class="glass-panel p-0 lg:p-4 rounded-xl flex flex-col lg:flex-row items-stretch lg:items-center gap-4 lg:gap-6 fade-in-up"
+        style="animation-delay: 0.1s;">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4 lg:gap-3 flex-1">
+          <div class="flex flex-col gap-1 w-full lg:w-auto">
+            <label class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">조회 기간</label>
+            <div
+              class="flex items-center gap-2 bg-[#0B0E12] border border-gray-700 rounded px-3 py-1.5 w-full lg:w-64 hover:border-gray-500 transition-colors">
+              <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
+              <span class="text-sm text-gray-300">2026-01-02</span>
+              <span class="text-gray-600">~</span>
+              <span class="text-sm text-gray-300">오늘</span>
+            </div>
+          </div>
+
+          <div class="hidden lg:block w-px h-8 bg-gray-800 mx-2"></div>
+
+          <div class="flex flex-col gap-1 w-full lg:w-auto">
+            <label class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">로봇 ID</label>
+            <select
+              class="bg-[#0B0E12] border border-gray-700 rounded px-3 py-1.5 text-sm text-gray-300 outline-none focus:border-[#C5A059] transition-colors w-full lg:w-40">
+              <option value="all">전체 로봇</option>
+              <option value="R-01">R-01 (사이드 프레임)</option>
+              <option value="R-02">R-02 (루프)</option>
+              <option value="R-03">R-03 (차체)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1 w-full lg:w-auto">
+            <label class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">불량 유형</label>
+            <select
+              class="bg-[#0B0E12] border border-gray-700 rounded px-3 py-1.5 text-sm text-gray-300 outline-none focus:border-[#C5A059] transition-colors w-full lg:w-48">
+              <option value="all">전체 불량</option>
+              <option value="arc_instability">아크 불안정</option>
+              <option value="spatter">스패터 과다</option>
+              <option value="gas_shortage">가스 부족</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hidden lg:block">
+          <button class="p-2 rounded-lg hover:bg-white/5 text-gray-400 hover:text-white transition-colors" title="초기화">
+            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+
+      </div>
+
+      <!-- Data Grid -->
+      <div class="glass-panel flex-1 rounded-lg overflow-hidden flex flex-col fade-in-up"
+        style="animation-delay: 0.2s;">
+        <div class="flex-1 overflow-auto custom-scroll">
+          <table class="w-full border-collapse">
+            <thead class="sticky top-0 z-10 th-glass">
+              <tr>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  발생 일시</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  로봇 ID</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  부품 시리얼</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  불량 유형</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  센서값</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  판정 (Verdict)</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  조치 (Action)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800/50" id="ng-table-body">
+              <!-- Data populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="border-t border-gray-800 p-4 flex items-center justify-between bg-[#0B0E12]/50">
+          <span class="text-xs text-gray-500">총 <strong id="total-count">0</strong>건 중 <strong>1-15</strong> 표시</span>
+          <div class="flex gap-2">
+            <button class="lg:hidden p-2 rounded hover:bg-white/5 text-gray-400 hover:text-white transition-colors"
+              title="초기화">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <div class="w-px h-4 bg-gray-700 my-auto mx-2"></div>
+            <button
+              class="w-8 h-8 rounded border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-gray-500 transition-colors"><i
+                data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button
+              class="w-8 h-8 rounded border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-gray-500 transition-colors"><i
+                data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    lucide.createIcons();
+
+    // Mock Data Generation
+    const defects = [
+      { type: '아크 불안정', code: 'E01', severity: 'CRITICAL', action: '자동 정지', icon: 'octagon', color: 'red' },
+      { type: '스패터 과다', code: 'E02', severity: 'WARNING', action: '경고 알림', icon: 'alert-triangle', color: 'yellow' },
+      { type: '가스 부족', code: 'E03', severity: 'CRITICAL', action: '자동 정지', icon: 'octagon', color: 'red' },
+      { type: '갭 오차', code: 'E04', severity: 'WARNING', action: '보정 수행', icon: 'refresh-cw', color: 'blue' },
+      { type: '팁 융착', code: 'E05', severity: 'CRITICAL', action: '라인 정지', icon: 'octagon', color: 'red' }
+    ];
+
+    function generateNGData(count) {
+      const data = [];
+      const now = new Date();
+
+      for (let i = 0; i < count; i++) {
+        const time = new Date(now - i * 14 * 60000); // roughly every 14 mins
+        const defect = defects[Math.floor(Math.random() * defects.length)];
+        const robotNum = Math.floor(Math.random() * 8) + 1;
+
+        let sensorVal = '';
+        if (defect.code === 'E01') sensorVal = `${(18 + Math.random() * 2).toFixed(1)}V (<22V)`;
+        else if (defect.code === 'E02') sensorVal = `${(430 + Math.random() * 30).toFixed(0)}A (>420A)`;
+        else if (defect.code === 'E03') sensorVal = `${(2 + Math.random() * 3).toFixed(1)}L/min (<10L)`;
+        else if (defect.code === 'E04') sensorVal = `${(2.1 + Math.random()).toFixed(1)}mm (>2.0mm)`;
+        else sensorVal = '-';
+
+        data.push({
+          time: time.toISOString().replace('T', ' ').slice(0, 19),
+          robot: `R-0${robotNum}`,
+          serial: `#9923-AX-${1000 + i}`,
+          defect: defect,
+          sensor: sensorVal
+        });
+      }
+      return data;
+    }
+
+    // Render Table
+    const tableBody = document.getElementById('ng-table-body');
+    const ngData = generateNGData(50); // Generate 50 rows
+
+    document.getElementById('total-count').innerText = ngData.length.toLocaleString();
+
+    ngData.forEach(row => {
+      const isCritical = row.defect.severity === 'CRITICAL';
+      const severityClass = isCritical
+        ? 'bg-red-900/20 text-red-500 border-red-900/50 shadow-[0_0_10px_rgba(239,68,68,0.2)]'
+        : (row.defect.severity === 'WARNING' ? 'bg-yellow-900/20 text-yellow-500 border-yellow-900/50' : 'bg-blue-900/20 text-blue-400 border-blue-900/50');
+
+      const sensorColor = isCritical ? 'text-red-400' : 'text-yellow-400';
+
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-white/5 transition-colors group cursor-pointer border-b border-gray-800/50';
+      tr.innerHTML = `
+        <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white whitespace-nowrap">${row.time}</td>
+        <td class="py-4 px-6 whitespace-nowrap">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+            <span class="text-sm font-medium text-gray-200">${row.robot}</span>
+          </div>
+        </td>
+        <td class="py-4 px-6 text-sm font-mono text-gray-400 whitespace-nowrap">${row.serial}</td>
+        <td class="py-4 px-6 text-sm text-gray-200 whitespace-nowrap">${row.defect.type}</td>
+        <td class="py-4 px-6 text-sm font-mono ${sensorColor} whitespace-nowrap">${row.sensor}</td>
+        <td class="py-4 px-6 whitespace-nowrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold border ${severityClass}">
+            ${row.defect.severity}
+          </span>
+        </td>
+        <td class="py-4 px-6 whitespace-nowrap">
+          <div class="flex items-center gap-2 text-gray-400">
+            <i data-lucide="${row.defect.icon}" class="w-4 h-4 text-${row.defect.color}-500"></i>
+            <span class="text-xs">${row.defect.action}</span>
+          </div>
+        </td>
+      `;
+      tableBody.appendChild(tr);
+    });
+
+    lucide.createIcons(); // Re-run for dynamic content
+
+    // Sidebar Toggle Logic
+    const sidebar = document.getElementById('sidebar');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sidebar.classList.toggle('-translate-x-full');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 1024) {
+        if (sidebar && !sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+          sidebar.classList.add('-translate-x-full');
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

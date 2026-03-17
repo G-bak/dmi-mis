@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>설비 가동 이력 - MIS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/mis-style.css">
+  <style>
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbar for Table */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Table Enhancements */
+    .th-glass {
+      background: rgba(11, 14, 18, 0.95);
+      backdrop-filter: blur(8px);
+    }
+  </style>
+</head>
+
+<body
+  class="flex h-screen w-screen bg-gradient-to-br from-[#0B0E12] via-[#0F1318] to-[#151A20] text-[#E6E9EF] overflow-hidden select-none">
+
+  <div class="noise-overlay"></div>
+
+  <!-- Sidebar (Consistent with Index) -->
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-[260px] bg-[#0B0E12] border-r border-[#2A313B] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 lg:static lg:inset-auto lg:flex-shrink-0">
+    <!-- User changed padding to p-12 -->
+    <div class="p-12 flex flex-col items-center">
+      <div
+        class="w-16 h-16 rounded-full border border-[#2A313B] flex items-center justify-center mb-4 cursor-pointer hover:border-[#C5A059] transition-colors group relative overflow-hidden">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Profile"
+          class="w-full h-full object-cover opacity-80 hover:opacity-100 transition-opacity">
+      </div>
+      <div class="text-center">
+        <h2 id="sidebar-name" class="text-[16px] font-bold text-[#E6E9EF] tracking-wide">김 관리자</h2>
+        <p id="sidebar-team" class="text-[12px] text-[#A9B0BC] mt-1 font-medium">생산 1팀</p>
+      </div>
+
+      <!-- Mobile Only Icons -->
+      <div class="flex lg:hidden items-center gap-4 mt-6">
+        <button class="p-2 text-[#A9B0BC] hover:text-[#E6E9EF] transition-colors rounded-full hover:bg-[#1A1F26]">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+        </button>
+        <button class="p-2 text-[#A9B0BC] hover:text-[#E6E9EF] transition-colors rounded-full hover:bg-[#1A1F26]">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+        <button class="p-2 text-[#A9B0BC] hover:text-[#E6E9EF] transition-colors rounded-full hover:bg-[#1A1F26]">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-4 space-y-1">
+      <a href="index.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">홈</span>
+      </a>
+
+      <a href="m1_ng_history.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">부적합 이력</span>
+      </a>
+
+      <a href="m2_production_history.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="sheet" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">생산 이력</span>
+      </a>
+
+      <!-- Active State for Operation Rate Analysis -->
+      <a href="m3_operation_history.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 bg-[#1A1F26] text-[#E6E9EF] transition-all duration-200 group border-l-2 border-[#C5A059]">
+        <i data-lucide="activity" class="w-5 h-5 text-[#C5A059]"></i>
+        <span class="text-[14px] font-medium tracking-tight">설비 가동 이력</span>
+      </a>
+
+      <a href="m4_maintenance.html"
+        class="menu-item w-full flex items-center gap-4 px-4 py-3 text-[#A9B0BC] hover:text-[#E6E9EF] hover:bg-[#151A20] transition-all duration-200 group">
+        <i data-lucide="wrench" class="w-5 h-5"></i>
+        <span class="text-[14px] font-medium tracking-tight">설비 보전</span>
+      </a>
+    </nav>
+
+    <div class="p-8">
+      <h2 class="text-2xl text-[#D4C09E] font-semibold text-gradient-gold tracking-tighter">MIS</h2>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0 relative">
+
+    <!-- Top Bar -->
+    <header
+      class="fixed top-0 right-0 left-0 lg:left-[260px] h-[64px] border-b border-[#2A313B] flex items-center justify-between px-4 lg:px-8 bg-[#0B0E12]/80 backdrop-blur-md z-10 transition-all duration-300">
+      <div class="flex items-center gap-4">
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="lg:hidden text-[#A9B0BC] hover:text-[#E6E9EF]">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <h1 class="text-xl font-light tracking-tight text-white"><span class="font-medium text-[#C5A059]">설비 가동
+            이력</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <button
+          class="cta-gradient text-[#0B0E12] px-4 py-2 rounded text-sm hover-lift flex items-center gap-2 font-bold">
+          <i data-lucide="download" class="w-4 h-4"></i> CSV 내보내기
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="flex-1 p-6 pt-[86px] flex flex-col gap-6 overflow-hidden">
+
+      <!-- Filter Bar -->
+      <div
+        class="glass-panel p-0 lg:p-4 rounded-xl flex flex-col lg:flex-row items-stretch lg:items-center gap-4 lg:gap-6 fade-in-up"
+        style="animation-delay: 0.1s;">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4 lg:gap-3 flex-1">
+          <div class="flex flex-col gap-1 w-full lg:w-auto">
+            <label class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">조회 기간</label>
+            <div
+              class="flex items-center gap-2 bg-[#0B0E12] border border-gray-700 rounded px-3 py-1.5 w-full lg:w-64 hover:border-gray-500 transition-colors">
+              <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
+              <span class="text-sm text-gray-300">2026-01-02</span>
+              <span class="text-gray-600">~</span>
+              <span class="text-sm text-gray-300">오늘</span>
+            </div>
+          </div>
+
+          <div class="hidden lg:block w-px h-8 bg-gray-800 mx-2"></div>
+
+          <div class="flex flex-col gap-1 w-full lg:w-auto">
+            <label class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">로봇 ID</label>
+            <select
+              class="bg-[#0B0E12] border border-gray-700 rounded px-3 py-1.5 text-sm text-gray-300 outline-none focus:border-[#C5A059] transition-colors w-full lg:w-40">
+              <option value="all">전체 로봇</option>
+              <option value="R-01">R-01 (사이드 프레임)</option>
+              <option value="R-02">R-02 (루프)</option>
+              <option value="R-03">R-03 (차체)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1 w-full lg:w-auto">
+            <label class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">상태 필터</label>
+            <select
+              class="bg-[#0B0E12] border border-gray-700 rounded px-3 py-1.5 text-sm text-gray-300 outline-none focus:border-[#C5A059] transition-colors w-full lg:w-32">
+              <option value="all">전체 상태</option>
+              <option value="run">가동 (RUN)</option>
+              <option value="stop">비가동 (STOP)</option>
+              <option value="error">오류 (ERROR)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hidden lg:block">
+          <button class="p-2 rounded-lg hover:bg-white/5 text-gray-400 hover:text-white transition-colors" title="새로고침">
+            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+
+      </div>
+
+      <!-- Data Grid -->
+      <div class="glass-panel flex-1 rounded-lg overflow-hidden flex flex-col fade-in-up"
+        style="animation-delay: 0.2s;">
+        <div class="flex-1 overflow-auto custom-scroll">
+          <table class="w-full border-collapse">
+            <thead class="sticky top-0 z-10 th-glass">
+              <tr>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  시작 일시</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  종료 일시</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  로봇 ID</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  상태 (State)</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  지속 시간</th>
+                <th
+                  class="py-4 px-6 text-left text-[11px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-800 whitespace-nowrap">
+                  원인 (Reason)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-800/50" id="operation-table-body">
+
+              <!-- Row 1: STOP (Maintenance) -->
+              <tr class="hover:bg-white/5 transition-colors group cursor-pointer bg-yellow-900/5">
+                <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white">2026-01-02 10:00:00</td>
+                <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white">2026-01-02 10:15:00</td>
+                <td class="py-4 px-6">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                    <span class="text-sm font-medium text-gray-200">R-02</span>
+                  </div>
+                </td>
+                <td class="py-4 px-6">
+                  <span
+                    class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-yellow-900/20 text-yellow-500 border border-yellow-900/50">
+                    STOP (WAIT)
+                  </span>
+                </td>
+                <td class="py-4 px-6 text-sm text-gray-300">15m 00s</td>
+                <td class="py-4 px-6 text-sm text-white">자재 교체 대기</td>
+              </tr>
+
+              <!-- Row 2: RUN -->
+              <tr class="hover:bg-white/5 transition-colors group cursor-pointer">
+                <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white">2026-01-02 08:30:00</td>
+                <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white">2026-01-02 10:00:00</td>
+                <td class="py-4 px-6">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    <span class="text-sm font-medium text-gray-200">R-02</span>
+                  </div>
+                </td>
+                <td class="py-4 px-6">
+                  <span
+                    class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-900/20 text-emerald-500 border border-emerald-900/50">
+                    RUNNING
+                  </span>
+                </td>
+                <td class="py-4 px-6 text-sm text-gray-300">1h 30m 00s</td>
+                <td class="py-4 px-6 text-sm text-gray-500">-</td>
+              </tr>
+
+              <!-- Row 3: ERROR -->
+              <tr class="hover:bg-white/5 transition-colors group cursor-pointer bg-red-900/5">
+                <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white">2026-01-02 08:15:00</td>
+                <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white">2026-01-02 08:30:00</td>
+                <td class="py-4 px-6">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                    <span class="text-sm font-medium text-gray-200">R-02</span>
+                  </div>
+                </td>
+                <td class="py-4 px-6">
+                  <span
+                    class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold bg-red-900/20 text-red-500 border border-red-900/50 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                    ERROR
+                  </span>
+                </td>
+                <td class="py-4 px-6 text-sm text-gray-300">15m 00s</td>
+                <td class="py-4 px-6 text-sm text-red-400">서보 모터 과부하 알람</td>
+              </tr>
+
+              <!-- Filler Rows -->
+              <tr class="hover:bg-white/5 transition-colors group cursor-pointer opacity-60">
+                <td class="py-4 px-6 text-sm font-mono text-gray-500 group-hover:text-white">2026-01-02 07:00:00</td>
+                <td class="py-4 px-6 text-sm font-mono text-gray-500 group-hover:text-white">2026-01-02 08:15:00</td>
+                <td class="py-4 px-6">
+                  <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-emerald-600"></div><span
+                      class="text-sm font-medium text-gray-400">R-02</span>
+                  </div>
+                </td>
+                <td class="py-4 px-6"><span
+                    class="inline-flex items-center px-2 text-xs font-medium text-gray-500 border border-gray-700 rounded">RUNNING</span>
+                </td>
+                <td class="py-4 px-6 text-sm text-gray-500">1h 15m 00s</td>
+                <td class="py-4 px-6 text-sm text-gray-500">-</td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="border-t border-gray-800 p-4 flex items-center justify-between bg-[#0B0E12]/50">
+          <span class="text-xs text-gray-500">총 <strong>1,024</strong>건 중 <strong>1-4</strong> 표시</span>
+          <div class="flex gap-2">
+            <button class="lg:hidden p-2 rounded hover:bg-white/5 text-gray-400 hover:text-white transition-colors"
+              title="새로고침">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <div class="w-px h-4 bg-gray-700 my-auto mx-2"></div>
+            <button
+              class="w-8 h-8 rounded border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-gray-500 transition-colors"><i
+                data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <button
+              class="w-8 h-8 rounded border border-gray-700 flex items-center justify-center text-gray-400 hover:text-white hover:border-gray-500 transition-colors"><i
+                data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    lucide.createIcons();
+
+    // Mock Data Generation
+    const reasons = {
+      'STOP': ['자재 교체 대기', '점심 시간', '작업자 호출', '설비 청소', '품질 검사 대기'],
+      'ERROR': ['서보 모터 과부하', '통신 끊김', '비상 정지 버튼', '도어 열림 감지', '용접 팁 고착'],
+      'RUNNING': ['-']
+    };
+
+    function generateOperationData(count) {
+      const data = [];
+      let currentTime = new Date();
+
+      for (let i = 0; i < count; i++) {
+        // Random duration between 10 mins and 2 hours
+        const durationMin = Math.floor(Math.random() * 110) + 10;
+        const endTime = new Date(currentTime);
+        const startTime = new Date(endTime - durationMin * 60000);
+
+        const rand = Math.random();
+        let state = 'RUNNING';
+        if (rand < 0.1) state = 'ERROR';
+        else if (rand < 0.25) state = 'STOP';
+
+        const reasonList = reasons[state];
+        const reason = reasonList[Math.floor(Math.random() * reasonList.length)];
+        const robotNum = Math.floor(Math.random() * 8) + 1;
+
+        // Format duration text
+        const hrs = Math.floor(durationMin / 60);
+        const mins = durationMin % 60;
+        const durationText = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+
+        data.push({
+          start: startTime.toISOString().replace('T', ' ').slice(0, 19),
+          end: endTime.toISOString().replace('T', ' ').slice(0, 19),
+          robot: `R-0${robotNum}`,
+          state: state,
+          duration: durationText,
+          reason: reason
+        });
+
+        // Move time back for next entry
+        currentTime = new Date(startTime - Math.floor(Math.random() * 60000));
+      }
+      return data;
+    }
+
+    // Render Table
+    const tableBody = document.getElementById('operation-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = ''; // Clear static rows
+      const opData = generateOperationData(50);
+
+      // Update totals if element exists (not in current HTML but good practice)
+      // document.getElementById('total-count').innerText = opData.length.toLocaleString();
+
+      opData.forEach(row => {
+        let badgeClass = '';
+        let rowClass = 'hover:bg-white/5 transition-colors group cursor-pointer';
+        let reasonClass = 'text-gray-500';
+
+        if (row.state === 'RUNNING') {
+          badgeClass = 'bg-emerald-900/20 text-emerald-500 border border-emerald-900/50';
+        } else if (row.state === 'STOP') {
+          badgeClass = 'bg-yellow-900/20 text-yellow-500 border border-yellow-900/50';
+          rowClass += ' bg-yellow-900/5';
+          reasonClass = 'text-white';
+        } else { // ERROR
+          badgeClass = 'bg-red-900/20 text-red-500 border border-red-900/50 shadow-[0_0_10px_rgba(239,68,68,0.2)]';
+          rowClass += ' bg-red-900/5';
+          reasonClass = 'text-red-400';
+        }
+
+        const robotColor = row.state === 'ERROR' ? 'bg-red-500' : (row.state === 'STOP' ? 'bg-yellow-500' : 'bg-emerald-500');
+
+        const tr = document.createElement('tr');
+        tr.className = rowClass;
+        tr.innerHTML = `
+        <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white whitespace-nowrap">${row.start}</td>
+          <td class="py-4 px-6 text-sm font-mono text-gray-400 group-hover:text-white whitespace-nowrap">${row.end}</td>
+          <td class="py-4 px-6 whitespace-nowrap">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 rounded-full ${robotColor}"></div>
+              <span class="text-sm font-medium text-gray-200">${row.robot}</span>
+            </div>
+          </td>
+          <td class="py-4 px-6 whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold ${badgeClass}">
+              ${row.state}
+            </span>
+          </td>
+          <td class="py-4 px-6 text-sm text-gray-300 whitespace-nowrap">${row.duration}</td>
+          <td class="py-4 px-6 text-sm ${reasonClass} whitespace-nowrap">${row.reason}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    // Sidebar Toggle Logic
+    const sidebar = document.getElementById('sidebar');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sidebar.classList.toggle('-translate-x-full');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < 1024) {
+        if (sidebar && !sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+          sidebar.classList.add('-translate-x-full');
+        }
+      }
+    });
+
+  </script>
+</body>
+
+</html>
